@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using yildiz.DTO;
 using yildiz.business.Abstract;
@@ -50,7 +52,9 @@ public class CategoriesApiController : ControllerBase
         return Ok(result);
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(
+        AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme,
+        Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(CategoryDto dto)
     {
@@ -69,7 +73,9 @@ public class CategoriesApiController : ControllerBase
             dto);
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(
+        AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme,
+        Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
         int id,
@@ -89,7 +95,9 @@ public class CategoriesApiController : ControllerBase
         return NoContent();
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(
+        AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme,
+        Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -100,9 +108,8 @@ public class CategoriesApiController : ControllerBase
             return NotFound();
         }
 
-        await _categoryService.DeleteAsync(category.CategoryId); 
+        await _categoryService.DeleteAsync(category.CategoryId);
 
         return NoContent();
     }
-}                
- 
+}
