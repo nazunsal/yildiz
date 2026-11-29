@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using yildiz.business.Abstract;
 using yildiz.entities.Concrete;
 
@@ -15,11 +17,6 @@ public class ProductController : Controller
     {
         _productService = productService;
         _categoryService = categoryService;
-    }
-
-    private bool IsAdmin()
-    {
-        return HttpContext.Session.GetString("IsAdmin") == "true";
     }
 
     public async Task<IActionResult> Index(string search)
@@ -49,13 +46,9 @@ public class ProductController : Controller
         return View(values);
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Add()
     {
-        if (!IsAdmin())
-        {
-            return RedirectToAction("Login", "Admin");
-        }
-
         var categories = await _categoryService.GetAllAsync();
 
         ViewBag.Categories = categories;
@@ -65,13 +58,9 @@ public class ProductController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Add(Product product)
     {
-        if (!IsAdmin())
-        {
-            return RedirectToAction("Login", "Admin");
-        }
-
         if (ModelState.IsValid)
         {
             await _productService.AddAsync(product);
@@ -98,13 +87,9 @@ public class ProductController : Controller
         return View(product);
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id)
     {
-        if (!IsAdmin())
-        {
-            return RedirectToAction("Login", "Admin");
-        }
-
         var product = await _productService.GetByIdAsync(id);
 
         if (product == null)
@@ -121,13 +106,9 @@ public class ProductController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(Product product)
     {
-        if (!IsAdmin())
-        {
-            return RedirectToAction("Login", "Admin");
-        }
-
         if (ModelState.IsValid)
         {
             await _productService.UpdateAsync(product);
@@ -144,13 +125,9 @@ public class ProductController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        if (!IsAdmin())
-        {
-            return RedirectToAction("Login", "Admin");
-        }
-
         await _productService.DeleteAsync(id);
 
         return RedirectToAction(nameof(Index));
