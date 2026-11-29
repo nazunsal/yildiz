@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using yildiz.business.Abstract;
@@ -16,6 +17,8 @@ namespace yildiz.web
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddControllersWithViews();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 
             builder.Services.AddSession();
 
@@ -77,6 +80,33 @@ namespace yildiz.web
             builder.Services.AddScoped<EmailService>();
 
             var app = builder.Build();
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
+
+            // API hatalarını JSON formatında döndürür.
+            app.UseWhen(
+                context => context.Request.Path.StartsWithSegments("/api"),
+                apiApp =>
+                {
+                    apiApp.UseExceptionHandler(errorApp =>
+                    {
+                        errorApp.Run(async context =>
+                        {
+                            context.Response.StatusCode = 500;
+                            context.Response.ContentType = "application/problem+json";
+
+                            await context.Response.WriteAsJsonAsync(new
+                            {
+                                title = "Sunucu hatası oluştu.",
+                                status = 500,
+                                traceId = context.TraceIdentifier
+                            });
+                        });
+                    });
+                });
 
             if (!app.Environment.IsDevelopment())
             {
